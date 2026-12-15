@@ -88,9 +88,11 @@ const InfoModal: React.FC<InfoModalProps> = ({ visible, onClose }) => {
                 <p className="text-green-400 font-semibold text-lg">
                     New
                 </p>
-                <p className="text-white text-lg">
-                    {data?.duration}
-                </p>
+                {data?.duration && data.duration !== 'N/A' && (
+                  <p className="text-white text-lg">
+                      {data.duration}
+                  </p>
+                )}
                 <p className="text-white text-lg">
                     {data?.genre}
                 </p>

@@ -38,7 +38,6 @@ const MovieCard: React.FC<MovieCardProps> = ({ data, fixedHeight = false }) => {
         sm:visible
         scale-0
         group-hover:scale-110
-        group-hover:-translate-y-[3vw]
         group-hover:opacity-100
       ">
         <img className="cursor-pointer object-cover transiton duration shadow-xl rounded-t-md w-full aspect-video" src={data.backdropUrl || data.thumbnailUrl} alt={data.title} />
@@ -70,9 +69,6 @@ const MovieCard: React.FC<MovieCardProps> = ({ data, fixedHeight = false }) => {
                 New
             </p>
 
-            <div className="flex flex-row mt-4 gap-2 items-center">
-                <p className="text-white text-[10px] lg:text-sm">{data.duration}</p>
-            </div>
             <div className="flex flex-row mt-4 gap-2 items-center">
                 <p className="text-white text-[10px] lg:text-sm">{data.genre}</p>
             </div>

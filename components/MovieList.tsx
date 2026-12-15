@@ -5,9 +5,10 @@ import MovieCard from "./MovieCard";
 interface MovieListProps {
   data: Record<string, any>[];
   title: string;
+  scroll?: boolean;
 }
 
-const MovieList: React.FC<MovieListProps> = ({ data, title }) => {
+const MovieList: React.FC<MovieListProps> = ({ data, title, scroll = true }) => {
   if (isEmpty(data)) {
     return null;
   }
@@ -18,11 +19,21 @@ const MovieList: React.FC<MovieListProps> = ({ data, title }) => {
         <p className="text-white text-md md:text-xl lg:text-2xl font-semibold mb-4">
           {title}
         </p>
-        <div className="grid grid-cols-4 gap-2">
-          {data.map((movie) => (
-            <MovieCard key={movie.id} data={movie} />
-          ))}
-        </div>
+        {scroll ? (
+          <div className="flex overflow-x-scroll overflow-y-hidden gap-2 scrollbar-hide pb-6">
+            {data.map((movie) => (
+              <div key={movie.id} className="flex-none w-[calc(25%_-_0.375rem)]">
+                <MovieCard data={movie} fixedHeight />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-2">
+            {data.map((movie) => (
+              <MovieCard key={movie.id} data={movie} fixedHeight />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

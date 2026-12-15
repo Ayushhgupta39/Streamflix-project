@@ -3,9 +3,10 @@ import React, { useCallback } from "react";
 import { AiOutlineInfoCircle } from "react-icons/ai";
 import PlayButton from "./PlayButton";
 import useInfoModal from "@/hooks/useInfoModal";
+import Loader from "./Loader";
 
 const Billboard = () => {
-  const { data } = useBillboard();
+  const { data, isLoading } = useBillboard();
 
   const { openModal } = useInfoModal();
 
@@ -15,14 +16,16 @@ const Billboard = () => {
 
   return (
     <div className="relative h-[56.25vw]">
-      <video
-        className="w-full h-[56.25vw] object-cover brightness-[60%]"
-        autoPlay
-        muted
-        loop
-        poster={data?.thumbnailUrl}
-        src={data?.videoUrl}
-      ></video>
+      {isLoading || !data?.videoUrl ? (
+        <Loader className="h-[56.25vw]" />
+      ) : (
+        <iframe
+          className="w-full h-[56.25vw] object-cover brightness-[60%] pointer-events-none"
+          src={`${data.videoUrl}?autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playlist=${data.videoUrl.split('/').pop()}`}
+          allow="autoplay; encrypted-media"
+          frameBorder="0"
+        ></iframe>
+      )}
       <div className="absolute top-[30%] md:top-[40%] ml-4 md:ml-16">
         <p className="text-white text-1xl md:text-5xl h-full w-[50%] lg:text-6xl font-bold drop-shadow-xl">
           {data?.title}

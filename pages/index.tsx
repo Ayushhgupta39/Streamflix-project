@@ -30,14 +30,18 @@ export default function Home() {
   const { data: favorites = [] } = useFavorites();
   const { isOpen, closeModal } = useInfoModal();
 
+  const trending = movies.slice(0, 10);
+  const popular = movies.slice(10);
+
   return (
     <>
       <InfoModal visible={isOpen} onClose={closeModal} />
       <Navbar />
       <Billboard />
       <div className="pb-40">
-        <MovieList title="Trending Now" data={movies} />
+        <MovieList title="Trending Now" data={trending} />
         <MovieList title="My Watchlist" data={favorites} />
+        <MovieList title="Popular Movies" data={popular} scroll={false} />
       </div>
     </>
   );

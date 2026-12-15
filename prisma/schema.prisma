@@ -65,8 +65,9 @@ model Movie {
   id String @id @default(auto()) @map("_id") @db.ObjectId
   title String
   description String
-  videoUrl String
+  videoUrl String @unique
   thumbnailUrl String
+  backdropUrl String?
   genre String
   duration String
 }

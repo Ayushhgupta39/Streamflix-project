@@ -3,15 +3,14 @@ import React from "react";
 import useMovie from "@/hooks/useMovie";
 import { useRouter } from "next/router";
 import { AiOutlineArrowLeft } from "react-icons/ai";
+import Loader from "@/components/Loader";
 
 const Watch = () => {
     const router = useRouter();
 
     const { movieId } = router.query;
-    
-    
-    const { data } = useMovie(movieId as string);
-    console.log(data);
+
+    const { data, isLoading } = useMovie(movieId as string);
 
     return (
         <div className="h-screen w-screen bg-black">
@@ -24,7 +23,17 @@ const Watch = () => {
                     { data?.title }
                 </p>
             </nav>
-            <video autoPlay controls className="h-full w-full" src={data?.videoUrl}></video>
+            {isLoading || !data?.videoUrl ? (
+                <Loader />
+            ) : (
+                <iframe
+                    className="h-full w-full"
+                    src={`${data.videoUrl}?autoplay=1&modestbranding=1&rel=0&iv_load_policy=3`}
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowFullScreen
+                    frameBorder="0"
+                ></iframe>
+            )}
         </div>
     )
 }

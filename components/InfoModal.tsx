@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import { AiOutlineClose } from "react-icons/ai";
 import PlayButton from "./PlayButton";
 import FavoriteButton from "./FavoriteButton";
+import Loader from "./Loader";
 
 interface InfoModalProps {
   visible?: boolean;
@@ -14,7 +15,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ visible, onClose }) => {
   const [isVisible, setIsVisible] = useState(!!visible);
 
   const { movieId } = useInfoModal();
-  const { data = {} } = useMovie(movieId);
+  const { data, isLoading } = useMovie(movieId);
 
   useEffect(() => {
     setIsVisible(!!visible);
@@ -48,21 +49,23 @@ const InfoModal: React.FC<InfoModalProps> = ({ visible, onClose }) => {
             inset-0
         "
     >
-      <div className="relative w-auto mx-auto max-w-3xl rounded-md overflow-hidden">
+      <div className="relative w-[90vw] sm:w-[70vw] md:w-[60vw] mx-auto max-w-3xl rounded-md overflow-hidden">
         <div
           className={`${
             isVisible ? "scale-100" : "scale-0"
           } trasform duration-300 flex-auto bg-zinc-900 drop-shadow-md`}
         >
           <div className="relative h-96">
-            <video
-              className="w-full brightness-[60%] object-cover h-full"
-              autoPlay
-              muted
-              loop
-              src={data?.videoUrl}
-              poster={data?.thumbnailUrl}
-            ></video>
+            {isLoading || !data?.videoUrl ? (
+              <Loader />
+            ) : (
+              <iframe
+                className="w-full brightness-[60%] object-cover h-full pointer-events-none"
+                src={`${data.videoUrl}?autoplay=1&mute=1&loop=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playlist=${data.videoUrl.split('/').pop()}`}
+                allow="autoplay; encrypted-media"
+                frameBorder="0"
+              ></iframe>
+            )}
             <div
               className="cursor-pointer absolute top-3 right-3 h-10 w-10 rounded-full bg-black bg-opacity-70 flex items-center justify-center"
               onClick={handleClose}
@@ -70,11 +73,11 @@ const InfoModal: React.FC<InfoModalProps> = ({ visible, onClose }) => {
               <AiOutlineClose className="text-white" size={20} />
             </div>
 
-            <div className="absolute bottom-[10%] left-10 ">
-              <p className="text-white text-3xl md:text-4xl h-full lg:text-5xl font-bold mb-80">
+            <div className="absolute bottom-[10%] left-10 right-10">
+              <p className="text-white text-3xl md:text-4xl lg:text-5xl font-bold drop-shadow-xl truncate">
                 {data?.title}
               </p>
-              <div className="flex flex-row gap-4 items-center">
+              <div className="flex flex-row gap-4 items-center mt-4">
                 <PlayButton movieId={data?.id} />
                 <FavoriteButton movieId={data?.id} />
               </div>

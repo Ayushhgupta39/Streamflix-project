@@ -6,24 +6,31 @@ import useInfoModal from "@/hooks/useInfoModal";
 
 interface MovieCardProps {
   data: Record<string, any>;
+  fixedHeight?: boolean;
 }
 
-const MovieCard: React.FC<MovieCardProps> = ({ data }) => {
+const MovieCard: React.FC<MovieCardProps> = ({ data, fixedHeight = false }) => {
   const router = useRouter();
   const { openModal } = useInfoModal();
 
   return (
-    <div className="cursor-pointer group bg-zinc-900 col-span relative h-[12vw]">
+    <div className={`cursor-pointer group bg-zinc-900 relative w-full ${fixedHeight ? 'h-[12vw]' : 'aspect-video'}`}>
       <img
       onClick={() => router.push(`/watch/${data?.id}`)}
-        className="object-cover transition duration shadow-xl rounded-md group-hover:opacity-90 sm:group-hover:opacity-0 delay-300 w-full h-[12vw]"
+        className="object-cover transition duration shadow-xl rounded-md group-hover:opacity-90 sm:group-hover:opacity-0 delay-300 w-full h-full"
         src={data.thumbnailUrl}
-        alt="movie-card"
+        alt={data.title}
       />
+      <p className="absolute bottom-1 left-2 right-2 text-white text-[11px] md:text-sm font-semibold truncate drop-shadow-lg sm:group-hover:opacity-0 transition">
+        {data.title}
+      </p>
       <div className="
         opacity-0
         absolute
         top-0
+        left-0
+        right-0
+        origin-center
         transition
         duration-200
         z-10
@@ -31,17 +38,15 @@ const MovieCard: React.FC<MovieCardProps> = ({ data }) => {
         sm:visible
         scale-0
         group-hover:scale-110
-        group-hover: -translate-y-[6vw]
-        group-hover: -translate-z-[2vw]
+        group-hover:-translate-y-[3vw]
         group-hover:opacity-100
       ">
-        <img className="cursor-pointer object-cover transiton duration shadow-xl rounded-t-md w-full h-[12vw]" src={data.thumbnailUrl} alt="thumbnail" />
+        <img className="cursor-pointer object-cover transiton duration shadow-xl rounded-t-md w-full aspect-video" src={data.backdropUrl || data.thumbnailUrl} alt={data.title} />
         <div className="
             z-10
             bg-zinc-800
             p-2
             lg:p-4
-            absolute
             w-full
             transition
             shadow-md
@@ -57,8 +62,12 @@ const MovieCard: React.FC<MovieCardProps> = ({ data }) => {
                 </div>
             </div>
 
-            <p className="text-green-400 font-semibold mt-4">
-                New <span className="text-white">2023</span>
+            <p className="text-white font-semibold mt-2 truncate">
+                {data.title}
+            </p>
+
+            <p className="text-green-400 font-semibold mt-2">
+                New
             </p>
 
             <div className="flex flex-row mt-4 gap-2 items-center">

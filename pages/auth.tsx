@@ -3,42 +3,61 @@ import React, { useCallback, useState } from "react";
 import axios from "axios";
 import { signIn } from "next-auth/react";
 import { FcGoogle } from "react-icons/fc";
-import { FaGithub } from "react-icons/fa";
 
 export default function Auth() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [variant, setVariant] = useState("login");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const toggleVariant = useCallback(() => {
     setVariant((currentVariant) =>
       currentVariant === "login" ? "register" : "login"
     );
+    setError("");
   }, []);
 
   const login = useCallback(async () => {
+    setIsLoading(true);
+    setError("");
     try {
-      await signIn("credentials", {
+      const result = await signIn("credentials", {
         email,
         password,
         callbackUrl: "/profiles",
+        redirect: false,
       });
+
+      if (result?.error) {
+        setError("Invalid email or password");
+        return;
+      }
+
+      window.location.href = result?.url || "/profiles";
     } catch (error) {
       console.log("Error in the login function call in auth.tsx: ", error);
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   }, [email, password]);
 
   const register = useCallback(async () => {
+    setIsLoading(true);
+    setError("");
     try {
       await axios.post("/api/register", {
         email,
         name,
         password,
       });
-      login();
-    } catch (error) {
+      await login();
+    } catch (error: any) {
       console.log(error);
+      setError(error?.response?.data?.error || "Something went wrong. Please try again.");
+      setIsLoading(false);
     }
   }, [email, name, password, login]);
 
@@ -77,47 +96,44 @@ export default function Auth() {
                 value={password}
               />
             </div>
+            {error && (
+              <p className="text-red-500 text-sm mt-4">{error}</p>
+            )}
             <button
               onClick={variant === "login" ? login : register}
-              className="bg-custom_green py-3 text-white rounded-md w-full mt-10 hover:bg-[#15595a] transition"
+              disabled={isLoading}
+              className="bg-custom_green py-3 text-white rounded-md w-full mt-10 hover:bg-[#15595a] transition disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {variant == "login" ? "Login" : "Sign up"}
+              {isLoading
+                ? "Please wait..."
+                : variant == "login"
+                ? "Login"
+                : "Sign up"}
             </button>
             <div className="flex flex-row items-center gap-4 mt-8 justify-center">
-              <div
+              <button
+                type="button"
                 onClick={() => signIn("google", { callbackUrl: "/profiles" })}
+                disabled={isLoading}
                 className="
-              w-10 
-              h-10 
-              bg-white 
-              rounded-full 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-80 
+              w-full
+              py-3
+              bg-white
+              rounded-md
+              flex
+              items-center
+              justify-center
+              gap-2
+              cursor-pointer
+              hover:opacity-80
               transition
+              disabled:opacity-70
+              disabled:cursor-not-allowed
               "
               >
-                <FcGoogle size={30} />
-              </div>
-              <div
-                onClick={() => signIn("github", { callbackUrl: "/profiles" })}
-                className="
-              w-10 
-              h-10 
-              bg-white 
-              rounded-full 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-80 
-              transition
-              "
-              >
-                <FaGithub size={30} />
-              </div>
+                <FcGoogle size={24} />
+                <span className="text-black font-medium">Sign in with Google</span>
+              </button>
             </div>
             <p className="text-neutral-500 text-sm text-center mt-12">
               {variant == "login"
